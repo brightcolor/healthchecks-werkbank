@@ -3,12 +3,12 @@ name: Bauen, prüfen, veröffentlichen
 # Folgt neuen Healthchecks-Versionen: baut das Werkbank-Image für amd64 und arm64,
 # prüft im Browser und mit der Update-Probe und veröffentlicht nach ghcr.io.
 # Bei Rot geht nichts raus; ein Issue nennt die gescheiterte Prüfung.
+# Ein Pull Request prüft gegen die Version aus werkbank/deutsch/katalog.toml. Nach dem Merge
+# vergibt release.yml die Nummer und startet diesen Ablauf für das Tag.
 
 on:
   schedule:
     - cron: '23 */6 * * *'
-  push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -63,7 +63,6 @@ jobs:
           EINGABE: ${{ inputs.hc_version }}
           ERZWINGEN: ${{ inputs.force }}
           EREIGNIS: ${{ github.event_name }}
-          REF: ${{ github.ref }}
         run: tools/ci/entscheiden.sh
 
   bauen:
@@ -117,7 +116,7 @@ jobs:
       - name: Quelltext prüfen
         if: matrix.arch == 'amd64'
         run: |
-          tools/ci/schritt.sh shellcheck -- shellcheck deploy/hc-werkbank-update tools/ci/*.sh tests/update/*.sh
+          tools/ci/schritt.sh shellcheck -- shellcheck deploy/hc-werkbank-update tools/ci/*.sh tools/ci/next-version tools/ci/release-version tests/update/*.sh
           tools/ci/schritt.sh lint -- python vendor/hausschrift/scripts/bc_check.py lint werkbank --variant workbench
 
       - name: Testinstanz mit Musterdaten

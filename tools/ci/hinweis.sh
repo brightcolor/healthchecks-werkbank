@@ -52,7 +52,7 @@ koerper="$(mktemp)"
 	echo
 	WB_HC_VERSION="$HC_TAG" "$PYTHON" "$SKRIPTE/bericht.py" "$BERICHT" --uebersetzung
 	echo
-	echo "Nächster Schritt: den Katalog in \`werkbank/deutsch/\` ergänzen (Inventur: \`python werkbank/sprache.py inventur --wurzel <Healthchecks> --werkbank werkbank\`), \`stand\` in \`katalog.toml\` auf ${HC_TAG} setzen und auf main pushen. Der nächste Lauf ohne Hinweise schließt dieses Issue."
+	echo "Nächster Schritt: den Katalog in \`werkbank/deutsch/\` ergänzen (Inventur: \`python werkbank/sprache.py inventur --wurzel <Healthchecks> --werkbank werkbank\`), \`stand\` in \`katalog.toml\` auf ${HC_TAG} setzen und als Pull Request einbringen. Der nächste Lauf ohne Hinweise schließt dieses Issue."
 } > "$koerper"
 
 gh label create "$LABEL" --color fed329 --description "Übersetzung unvollständig" >/dev/null 2>&1 || true

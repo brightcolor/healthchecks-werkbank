@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Berechnet die nächste Version aus der aktuellen und den Labels eines Pull Requests.
+#
+#   tools/ci/next-version <Version> [<Labels>]
+#
+# <Version> hat die Form MAJOR.MINOR.PATCH, <Labels> ist eine Liste, durch Komma getrennt.
+# "major" hebt die erste Stelle an, "minor" die zweite, sonst gilt "patch". Bei mehreren
+# dieser Labels gilt das höchste.
+set -euo pipefail
+
+version="${1:-}"
+if [[ ! "$version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+	echo "Die Version \"$version\" hat nicht die Form MAJOR.MINOR.PATCH, zum Beispiel 1.1.1. Bitte die Datei VERSION auf main prüfen." >&2
+	exit 1
+fi
+major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
+
+level=patch
+IFS=',' read -r -a names <<< "${2:-}"
+for name in "${names[@]:-}"; do
+	name="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+	if [ "$name" = major ]; then
+		level=major
+	elif [ "$name" = minor ] && [ "$level" != major ]; then
+		level=minor
+	fi
+done
+
+case "$level" in
+	major) echo "$((major + 1)).0.0" ;;
+	minor) echo "$major.$((minor + 1)).0" ;;
+	*) echo "$major.$minor.$((patch + 1))" ;;
+esac

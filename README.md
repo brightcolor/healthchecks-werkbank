@@ -11,7 +11,7 @@ Die Oberfläche spricht Deutsch, die Mails kommen im Hausdesign. Das Image baut 
 
 <img src="docs/bilder/mail-alarm.png" alt="Alarm-Mail auf dem Handy" width="260"> <img src="docs/bilder/mail-bericht.png" alt="Monatsbericht auf dem Handy" width="240">
 
-**Stand: 1.1.1**, geprüft gegen Healthchecks v4.4.
+**Stand: @@VERSION@@**, geprüft gegen Healthchecks v4.4.
 
 ## Was es macht
 
@@ -145,7 +145,16 @@ Healthchecks zeigt `SITE_NAME` in Leiste, Anmeldung, Seitentiteln, Doku und Mail
 | `4.4` | neueste Werkbank für Healthchecks 4.4 |
 | `latest` | neueste Fassung insgesamt; diesem Tag folgt das Update-Skript |
 
-Eine Theme-Änderung erhöht `VERSION`. Ein Push auf `main` mit derselben Fassung wird gebaut und geprüft; veröffentlicht wird mit erhöhter Fassung.
+## Version und Tag beim Merge
+
+Eine Änderung kommt als Pull Request. `VERSION` und Tags bleiben darin unverändert; wo die Nummer im Text steht, schreibt der Pull Request den Platzhalter `@@VERSION@@`. Beim Merge nach `main` vergibt `.github/workflows/release.yml` die nächste Nummer, schreibt sie in `VERSION`, `CHANGELOG.md` und diese Datei, legt Commit und Tag `vX.Y.Z` an und startet den Bau für das Tag. Die Stufe steht als Label am Pull Request: `major` bei Bruch, `minor` bei neuer Funktion, `patch` bei Korrektur (Vorgabe).
+
+| Einstellung (Repository-Variable) | Vorgabe | Bedeutung | Grenzen |
+|---|---|---|---|
+| `RELEASE_PUSH_ATTEMPTS` | `3` | Versuche für den Push von Commit und Tag | 1 bis 10 |
+| `RELEASE_PUSH_WAIT_SECONDS` | `5` | Pause zwischen zwei Versuchen in Sekunden | 0 bis 120 |
+
+Ein Pull Request wird gegen die Healthchecks-Version aus `werkbank/deutsch/katalog.toml` (`stand`) gebaut und geprüft.
 
 ## Neue Healthchecks-Version
 

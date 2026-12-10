@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Entscheidet, welche Healthchecks-Version die CI baut und ob sie veröffentlicht.
-# Umgebung: UPSTREAM, BASIS_IMAGE, ZIEL_IMAGE, EREIGNIS, REF, EINGABE, ERZWINGEN,
+# Umgebung: UPSTREAM, BASIS_IMAGE, ZIEL_IMAGE, EREIGNIS, EINGABE, ERZWINGEN, KATALOG,
 # GH_TOKEN, GITHUB_ACTOR, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY.
 set -euo pipefail
 
@@ -11,6 +11,11 @@ ausgabe() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
 notiz() { printf '%s\n' "$*" >> "$ZUSAMMENFASSUNG"; }
 
 hc_tag="${EINGABE:-}"
+if [ -z "$hc_tag" ] && [ "$EREIGNIS" = pull_request ]; then
+	# Ein Pull Request prüft gegen die Version, für die das Design geprüft ist. Neue Versionen
+	# prüft der Zeitplan.
+	hc_tag="$(sed -n 's/^stand = "\([^"]*\)".*/\1/p' "${KATALOG:-werkbank/deutsch/katalog.toml}")"
+fi
 if [ -z "$hc_tag" ]; then
 	hc_tag="$(gh api "repos/${UPSTREAM}/releases/latest" --jq .tag_name)"
 fi
@@ -59,9 +64,6 @@ case "$EREIGNIS" in
 	schedule)
 		if [ "$vorhanden" = true ]; then bauen=false; else bauen=true; fi
 		veroeffentlichen="$bauen" ;;
-	push)
-		bauen=true
-		if [ "${REF:-}" = refs/heads/main ] && [ "$vorhanden" = false ]; then veroeffentlichen=true; else veroeffentlichen=false; fi ;;
 	pull_request)
 		bauen=true
 		veroeffentlichen=false ;;
@@ -74,7 +76,7 @@ case "$EREIGNIS" in
 			veroeffentlichen=false
 		fi ;;
 	*)
-		echo "::error::Unbekanntes Ereignis '${EREIGNIS}'. Die CI kennt schedule, push, pull_request und workflow_dispatch."
+		echo "::error::Unbekanntes Ereignis '${EREIGNIS}'. Die CI kennt schedule, pull_request und workflow_dispatch."
 		exit 1 ;;
 esac
 ausgabe bauen "$bauen"

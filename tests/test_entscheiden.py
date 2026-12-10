@@ -74,23 +74,18 @@ def test_zeitplan_basis_fehlt_noch(tmp_path):
     assert "liegt noch nicht auf Docker Hub" in summary
 
 
-def test_push_main_mit_vorhandenem_tag_prueft_nur(tmp_path):
-    _, werte, _ = lauf(tmp_path, EREIGNIS="push", REF="refs/heads/main", FAKE_GHCR="200")
-    assert (werte["bauen"], werte["veroeffentlichen"]) == ("true", "false")
+def test_push_ist_kein_ausloeser(tmp_path):
+    erg, _, _ = lauf(tmp_path, EREIGNIS="push", REF="refs/heads/main")
+    assert erg.returncode == 1
+    assert "Unbekanntes Ereignis" in erg.stdout
 
 
-def test_push_main_mit_neuer_fassung_veroeffentlicht(tmp_path):
-    _, werte, _ = lauf(tmp_path, EREIGNIS="push", REF="refs/heads/main")
-    assert (werte["bauen"], werte["veroeffentlichen"]) == ("true", "true")
-
-
-def test_push_anderer_zweig_veroeffentlicht_nicht(tmp_path):
-    _, werte, _ = lauf(tmp_path, EREIGNIS="push", REF="refs/heads/probe")
-    assert (werte["bauen"], werte["veroeffentlichen"]) == ("true", "false")
-
-
-def test_pull_request_prueft_nur(tmp_path):
-    _, werte, _ = lauf(tmp_path, EREIGNIS="pull_request")
+def test_pull_request_prueft_gegen_den_stand_des_katalogs(tmp_path):
+    katalog = (WURZEL / "werkbank" / "deutsch" / "katalog.toml").read_text(encoding="utf-8")
+    stand = re.search(r'^stand = "(v[^"]+)"', katalog, re.M).group(1)
+    erg, werte, _ = lauf(tmp_path, EREIGNIS="pull_request", FAKE_RELEASE="v99.0")
+    assert erg.returncode == 0, erg.stderr
+    assert werte["hc_tag"] == stand
     assert (werte["bauen"], werte["veroeffentlichen"]) == ("true", "false")
 
 
