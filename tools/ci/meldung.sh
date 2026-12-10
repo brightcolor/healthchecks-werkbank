@@ -31,7 +31,7 @@ case "$ART" in
 				echo "Ein Auszug fehlt; die Ursache steht im Log des Laufs."
 			fi
 			echo
-			echo "Nächster Schritt: das Theme in einer Sitzung anpassen und auf main pushen. Der nächste grüne Lauf veröffentlicht und schließt dieses Issue."
+			echo "Nächster Schritt: das Theme in einer Sitzung anpassen und als Pull Request einbringen. Der nächste grüne Lauf veröffentlicht und schließt dieses Issue."
 		} > "$koerper"
 		gh label create "$LABEL" --color d61f7a --description "Werkbank-Prüfung rot" >/dev/null 2>&1 || true
 		if [ -n "$nummer" ]; then

@@ -1,0 +1,58 @@
+# Vergibt beim Merge eines Pull Requests nach main die nächste Version. Die Stufe kommt aus den
+# Labels (major, minor, patch; ohne eines davon gilt patch). tools/ci/release-version schreibt die
+# Nummer in VERSION, ersetzt den Platzhalter @@VERSION@@ in CHANGELOG.md und README.md, legt Commit
+# und annotiertes Tag an. Danach baut build.yml das Tag. Pull Requests ändern VERSION nicht.
+#
+# Ein Tag, das mit dem GITHUB_TOKEN gepusht wird, startet keine weiteren Workflows. Deshalb ruft der
+# letzte Schritt die CI für das Tag ausdrücklich auf. Versuche und Pause stellen die
+# Repository-Variablen RELEASE_PUSH_ATTEMPTS und RELEASE_PUSH_WAIT_SECONDS ein.
+name: Version vergeben
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  release:
+    name: Version vergeben
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Version vergeben
+        id: version
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          TITLE: ${{ github.event.pull_request.title }}
+          RELEASE_PUSH_ATTEMPTS: ${{ vars.RELEASE_PUSH_ATTEMPTS }}
+          RELEASE_PUSH_WAIT_SECONDS: ${{ vars.RELEASE_PUSH_WAIT_SECONDS }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash tools/ci/release-version
+
+      - name: CI für das Tag starten
+        if: steps.version.outputs.dispatch == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW: ${{ steps.version.outputs.new }}
+        run: |
+          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref "v$NEW" || {
+            echo "::error::Die CI für v$NEW ließ sich nicht starten. Bitte diesen Lauf neu starten (Re-run failed jobs); das Tag besteht schon."
+            exit 1
+          }

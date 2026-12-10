@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Vergibt die Version eines gemergten Pull Requests: schreibt die Nummer in VERSION, ersetzt den
+# Platzhalter @@VERSION@@ (außer in Zeilen mit dem Wort "Platzhalter"), legt Commit und
+# annotiertes Tag an und pusht beide gemeinsam. So kommen auf dem Server beide an oder keines.
+# Ein wiederholter Lauf findet den Versions-Commit des Pull Requests und vergibt nichts Neues.
+#
+# Umgebung (Aufruf in .github/workflows/release.yml):
+#   NUMBER                      Nummer des Pull Requests (Pflicht)
+#   LABELS, TITLE               Labels (durch Komma getrennt) und Titel des Pull Requests
+#   RELEASE_PUSH_ATTEMPTS       Versuche je Push, 1 bis 10 (Vorgabe 3)
+#   RELEASE_PUSH_WAIT_SECONDS   Pause zwischen zwei Versuchen, 0 bis 120 (Vorgabe 5)
+#   RELEASE_REMOTE              Name des Servers (Vorgabe origin)
+#   RELEASE_BRANCH              Zielzweig (Vorgabe main)
+#   RELEASE_VERSION_FILE        Datei mit der Version (Vorgabe VERSION)
+#   RELEASE_PLACEHOLDER_FILES   Dateien mit Platzhalter, durch Leerzeichen getrennt
+#                               (Vorgabe "CHANGELOG.md README.md")
+#
+# Ausgaben ($GITHUB_OUTPUT): new=<Version> und dispatch=true|false. dispatch=true heißt: CI für
+# das Tag starten.
+set -euo pipefail
+
+fail() {
+	echo "::error::$1" >&2
+	exit 1
+}
+
+number="${NUMBER:-}"
+labels="${LABELS:-}"
+title="${TITLE:-}"
+attempts="${RELEASE_PUSH_ATTEMPTS:-3}"
+wait_seconds="${RELEASE_PUSH_WAIT_SECONDS:-5}"
+remote="${RELEASE_REMOTE:-origin}"
+branch="${RELEASE_BRANCH:-main}"
+version_file="${RELEASE_VERSION_FILE:-VERSION}"
+read -r -a placeholder_files <<< "${RELEASE_PLACEHOLDER_FILES:-CHANGELOG.md README.md}"
+here="$(cd "$(dirname "$0")" && pwd)"
+
+[[ "$number" =~ ^[0-9]+$ ]] || fail "Die Nummer des Pull Requests fehlt. Bitte NUMBER setzen, wie es .github/workflows/release.yml tut."
+[[ "$attempts" =~ ^([1-9]|10)$ ]] || fail "RELEASE_PUSH_ATTEMPTS ist \"$attempts\". Bitte eine Zahl von 1 bis 10 eintragen."
+[[ "$wait_seconds" =~ ^[0-9]{1,3}$ ]] && ((10#$wait_seconds <= 120)) || fail "RELEASE_PUSH_WAIT_SECONDS ist \"$wait_seconds\". Bitte eine Zahl von 0 bis 120 eintragen."
+
+# Die Skripte liegen im Arbeitsverzeichnis, das gleich auf den Zielzweig wechselt: die Rechnung vorher beiseitelegen.
+next_version="$(mktemp)"
+trap 'rm -f "$next_version"' EXIT
+cp "$here/next-version" "$next_version"
+
+result() {
+	echo "Ergebnis: Version $1, CI für das Tag starten: $2"
+	if [ -n "${GITHUB_OUTPUT:-}" ]; then
+		printf 'new=%s\ndispatch=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"
+	fi
+}
+
+fetch() {
+	git fetch --quiet --tags --force "$remote" "$branch" \
+		|| fail "$remote ließ sich nicht abrufen. Bitte die Meldung darüber prüfen und diesen Lauf neu starten."
+}
+
+version_at() {
+	git show "$1:$version_file" | tr -d '[:space:]'
+}
+
+# Version des Versions-Commits dieses Pull Requests auf dem Zielzweig, leer wenn es keinen gibt.
+own_version() {
+	git log -n 1 -E --grep="^Version [0-9]+\.[0-9]+\.[0-9]+ \(Pull Request #$number\)$" --format='%s' "$remote/$branch" \
+		| sed -n -E 's/^Version ([0-9]+\.[0-9]+\.[0-9]+) .*/\1/p'
+}
+
+# Gibt es für den Pull Request schon einen Versions-Commit, endet der Lauf hier. Ein Build für ein
+# älteres Tag schöbe "latest" zurück, deshalb startet die CI nur für die neueste Version.
+finish_if_released() {
+	local version
+	version="$(own_version)"
+	[ -n "$version" ] || return 0
+	echo "Version $version ist für Pull Request #$number schon vergeben."
+	if [ "$(version_at "$remote/$branch")" = "$version" ]; then
+		result "$version" true
+	else
+		result "$version" false
+	fi
+	exit 0
+}
+
+for ((attempt = 1; attempt <= attempts; attempt++)); do
+	fetch
+	# Auch nach einem gemeldeten Fehler prüfen: Ein Push kann angekommen sein, obwohl die Antwort verloren ging.
+	finish_if_released
+
+	git checkout --quiet -B "$branch" "$remote/$branch"
+	base="$(version_at HEAD)"
+	new="$(bash "$next_version" "$base" "$labels")"
+	if git rev-parse --quiet --verify "refs/tags/v$new" >/dev/null; then
+		fail "Das Tag v$new gibt es schon. Bitte die Tags und $version_file auf $branch prüfen und das Tag von Hand klären."
+	fi
+	echo "Version $base wird zu $new (Labels: ${labels:-keine})"
+
+	printf '%s\n' "$new" > "$version_file"
+	# Zeilen mit dem Wort "Platzhalter" beschreiben den Platzhalter selbst und bleiben stehen.
+	sed -i "/Platzhalter/!s/@@VERSION@@/$new/g" "${placeholder_files[@]}"
+	git add "$version_file" "${placeholder_files[@]}"
+	git commit --quiet -m "Version $new (Pull Request #$number)" -m "[skip ci]"
+	git tag -a "v$new" -m "Version $new: $title"
+
+	if git push --atomic "$remote" "$branch" "refs/tags/v$new"; then
+		result "$new" true
+		exit 0
+	fi
+	git tag -d "v$new" >/dev/null
+	echo "Versuch $attempt von $attempts: Der gemeinsame Push von Commit und Tag wurde abgelehnt."
+	if ((attempt < attempts)); then sleep "$wait_seconds"; fi
+done
+
+# Ein letzter Blick, falls der letzte Push trotz Fehlermeldung angekommen ist.
+fetch
+finish_if_released
+fail "Der Push von Versions-Commit und Tag ist $attempts-mal gescheitert. Auf $branch und bei den Tags hat sich dadurch nichts geändert. Die Meldung des Servers steht darüber. Bitte diesen Lauf neu starten (Re-run failed jobs)."

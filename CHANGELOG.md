@@ -1,5 +1,10 @@
 # Änderungen
 
+## @@VERSION@@ (10. Dezember 2026)
+
+- CI: Die Versionsnummer entsteht beim Merge eines Pull Requests nach `main` (`.github/workflows/release.yml`, `tools/ci/release-version`). Die Stufe steht als Label am Pull Request.
+- CI: Pull Requests prüfen gegen die Healthchecks-Version aus `katalog.toml`. Veröffentlicht wird aus dem Lauf für das neue Tag und aus dem Zeitplan.
+
 ## 1.1.1 (6. Oktober 2026)
 
 - Name der Instanz: Enthält `SITE_NAME` einen Namen aus `WB_MARKEN` (Vorgabe „bright color“), erscheint er in Leiste, Anmeldung und Doku so, wie er geschrieben ist. Das Tag `werkbank_name` setzt ihn dort in `<span class="bc-brand">`.
