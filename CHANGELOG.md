@@ -1,5 +1,10 @@
 # Änderungen
 
+## @@VERSION@@ (10. Dezember 2026)
+
+- CI: Der Zeitplan-Lauf meldet Start, Erfolg und Fehler an einen Check bei Healthchecks (`tools/ci/ping.sh`, Secret `WB_PING_URL`). So fällt auf, wenn er rot ist oder ausbleibt. Beim Handstart meldet die Option `ping`.
+- CI: Wird eine neuere Healthchecks-Version grün veröffentlicht, schließt der Lauf auch die offenen `theme-rot`-Issues älterer Versionen (`WB_ISSUE_CLOSE_OLDER`).
+
 ## 1.2.0 (10. Dezember 2026)
 
 - Healthchecks 5.0.3: Einladungs- und Übertragungsmail wieder auf Deutsch und im Hausdesign. Projektnamen laufen dort wie im Original durch `mangle_link`, damit Mailprogramme daraus keine Links machen.

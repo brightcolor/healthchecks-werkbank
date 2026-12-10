@@ -167,9 +167,36 @@ Die CI schaut viermal täglich nach einem neuen Release. Liegt das Basis-Image a
 - jede Mail mit Musterdaten bei 360, 390 und 760 px, mit Kontrast, Layout, deutschem Betreff und Textzeilen bis 78 Zeichen,
 - die Update-Probe gegen eine lokale Registry: Wechsel, gleiche Fassung, Rückweg mit Datenbank, Auslassen der zurückgenommenen Fassung, `--erneut`, ungültige und abweichende Einstellungen.
 
-Ist alles grün, gehen die Tags nach ghcr.io; scheitert ein Schreibzugriff dort, versucht die CI es bis zu `WB_VERSUCHE`-mal (Vorgabe 3, Pause `WB_VERSUCH_PAUSE` mit Vorgabe 20 Sekunden). Ist etwas rot, geht nichts raus: Ein Issue mit dem Label `theme-rot` nennt die gescheiterte Prüfung mit Auszug und Link zum Lauf, und GitHub schickt eine Mail. Nach der Anpassung und einem Push auf `main` schließt der nächste grüne Lauf das Issue.
+Ist alles grün, gehen die Tags nach ghcr.io; scheitert ein Schreibzugriff dort, versucht die CI es bis zu `WB_VERSUCHE`-mal (Vorgabe 3, Pause `WB_VERSUCH_PAUSE` mit Vorgabe 20 Sekunden). Ist etwas rot, geht nichts raus: Ein Issue mit dem Label `theme-rot` nennt die gescheiterte Prüfung mit Auszug und Link zum Lauf, und GitHub schickt eine Mail. Nach der Anpassung und einem Push auf `main` schließt der nächste grüne Lauf das Issue, dazu die offenen `theme-rot`-Issues älterer Versionen, weil die neuere Fassung sie überholt (`WB_ISSUE_CLOSE_OLDER`).
 
 Texte, die der Katalog in einer neuen Version nicht findet, halten nichts auf: Sie erscheinen englisch, die Fassung geht raus, und ein Issue mit dem Label `uebersetzung` (`WB_HINWEIS_LABEL`) nennt die Stellen mit Datei und Text, je Tabelle höchstens `WB_BERICHT_ZEILEN` Zeilen (Vorgabe 50). Die Zusammenfassung jedes Laufs zeigt denselben Abschnitt. Sobald der Katalog ergänzt und `stand` in `katalog.toml` auf die neue Version gesetzt ist, schließt der nächste Lauf ohne Hinweise das Issue.
+
+### Zeitplan-Überwachung
+
+Ein rotes Issue fällt nur auf, wenn jemand hinsieht, und ein abgeschalteter Zeitplan legt gar keines an: GitHub beendet Zeitpläne in öffentlichen Repositories nach 60 Tagen ohne Aktivität. Deshalb meldet jeder Lauf aus dem Zeitplan Start, Erfolg und Fehler an einen Check bei Healthchecks. Bleibt die Meldung aus oder meldet sie einen Fehler, benachrichtigt Healthchecks über die Kanäle des Checks.
+
+Einrichtung:
+
+1. In Healthchecks einen Check mit Intervall 1 Tag und Kulanz 12 Stunden anlegen. GitHub startet Zeitpläne oft Stunden verspätet und lässt Läufe aus, deshalb ist die Frist weiter als der Takt des Zeitplans.
+2. Dem Check die Benachrichtigungen zuordnen.
+3. Seine Ping-Adresse als Repository-Secret speichern (die Adresse wird dabei abgefragt):
+```bash
+gh secret set WB_PING_URL --repo brightcolor/healthchecks-werkbank
+```
+4. Probe: den Lauf von Hand mit Meldung starten und danach das Protokoll des Checks ansehen.
+```bash
+gh workflow run build.yml --repo brightcolor/healthchecks-werkbank -f ping=true
+```
+
+Ohne Secret laufen die Prüfungen wie gewohnt, und die Zusammenfassung des Laufs nennt den fehlenden Schritt. Meldet der Check, dass nichts mehr kommt, steht unter „Actions“, ob GitHub den Zeitplan abgeschaltet hat; `gh workflow enable build.yml` schaltet ihn wieder ein.
+
+| Einstellung (Repository) | Vorgabe | Bedeutung | Grenzen |
+|---|---|---|---|
+| `WB_PING_URL` (Secret) | leer | Ping-Adresse des Checks; leer schaltet die Meldung ab | Adresse mit `https://` |
+| `WB_PING_EVENTS` | `schedule` | Ereignisse, die melden | `schedule`, `workflow_dispatch`, durch Leerzeichen oder Komma getrennt |
+| `WB_PING_TIMEOUT_SECONDS` | `10` | Frist je Versuch in Sekunden | 1 bis 60 |
+| `WB_PING_ATTEMPTS` | `3` | Versuche je Meldung | 1 bis 10 |
+| `WB_ISSUE_CLOSE_OLDER` | `true` | Ein grüner Lauf schließt auch die `theme-rot`-Issues älterer Versionen | `true` oder `false` |
 
 ## Auf dem Server
 
