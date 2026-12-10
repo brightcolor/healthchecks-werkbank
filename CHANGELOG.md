@@ -1,6 +1,6 @@
 # Änderungen
 
-## @@VERSION@@ (10. Dezember 2026)
+## 1.1.2 (10. Dezember 2026)
 
 - CI: Die Versionsnummer entsteht beim Merge eines Pull Requests nach `main` (`.github/workflows/release.yml`, `tools/ci/release-version`). Die Stufe steht als Label am Pull Request.
 - CI: Pull Requests prüfen gegen die Healthchecks-Version aus `katalog.toml`. Veröffentlicht wird aus dem Lauf für das neue Tag und aus dem Zeitplan.

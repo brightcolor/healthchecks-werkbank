@@ -11,7 +11,7 @@ Die Oberfläche spricht Deutsch, die Mails kommen im Hausdesign. Das Image baut 
 
 <img src="docs/bilder/mail-alarm.png" alt="Alarm-Mail auf dem Handy" width="260"> <img src="docs/bilder/mail-bericht.png" alt="Monatsbericht auf dem Handy" width="240">
 
-**Stand: @@VERSION@@**, geprüft gegen Healthchecks v4.4.
+**Stand: 1.1.2**, geprüft gegen Healthchecks v4.4.
 
 ## Was es macht
 
