@@ -16,7 +16,7 @@
 <p style="margin:0 0 16px;">
     {% if membership.project.name %}
     <strong>{{ membership.project.owner.email }}</strong> lädt dich in das Projekt
-    <strong>{{ membership.project }}</strong> auf
+    <strong>{{ membership.project|mangle_link }}</strong> auf
     <a href="{% site_root %}" style="color:#8b3a6f; text-decoration:underline;">{% site_name %}</a> ein.
     {% else %}
     <strong>{{ membership.project.owner.email }}</strong> lädt dich in ein Konto auf

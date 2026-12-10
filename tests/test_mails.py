@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -102,3 +103,20 @@ def test_werkbank_layout_passt_zur_standversion():
     assert mails.bloecke(original) <= mails.bloecke(eigenes)
     assert mails.variablen(original) <= mails.variablen(eigenes)
     assert summe(original) == (WURZEL / "werkbank/mails/original.sha256").read_text(encoding="utf-8").split()[0]
+
+
+def test_deutsche_mails_entschaerfen_dieselben_werte_wie_das_original():
+    """Healthchecks entschärft fremde Namen mit mangle_link; die deutsche Fassung tut dasselbe."""
+    deutsch = WURZEL / "werkbank" / "deutsch"
+    stand = tomllib.loads((deutsch / "katalog.toml").read_text(encoding="utf-8"))["katalog"]["stand"]
+    quelle = WURZEL / ".upstream" / stand
+    if not (quelle / "manage.py").is_file():
+        pytest.skip(f"Keine Quelle von Healthchecks {stand} unter .upstream/.")
+    fehlend = []
+    for eintrag in tomllib.loads((deutsch / "mails.toml").read_text(encoding="utf-8"))["vorlage"]:
+        original = (quelle / eintrag["datei"]).read_text(encoding="utf-8")
+        eigene = (deutsch / eintrag["quelle"]).read_text(encoding="utf-8")
+        for ausdruck in set(re.findall(r"\{\{ ?[\w.]+\|mangle_link ?\}\}", original)):
+            if ausdruck not in eigene:
+                fehlend.append(f"{eintrag['quelle']}: {ausdruck}")
+    assert sorted(fehlend) == []

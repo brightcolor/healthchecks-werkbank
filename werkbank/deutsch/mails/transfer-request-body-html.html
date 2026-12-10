@@ -3,7 +3,7 @@
 
 {% block title %}Ein Projekt soll an dich übergehen{% endblock %}
 
-{% block vorschau %}{{ project.owner.email }} möchte dir {% if project.name %}das Projekt {{ project.name }}{% else %}ein Projekt{% endif %} übertragen.{% endblock %}
+{% block vorschau %}{{ project.owner.email }} möchte dir {% if project.name %}das Projekt {{ project.name|mangle_link }}{% else %}ein Projekt{% endif %} übertragen.{% endblock %}
 
 {% block etikett %}Projekt{% endblock %}
 
@@ -13,7 +13,7 @@
 <p style="margin:0 0 16px;">Hallo,</p>
 <p style="margin:0 0 16px;">
     <strong>{{ project.owner.email }}</strong> möchte dir
-    {% if project.name %}das Projekt <strong>{{ project.name }}</strong>{% else %}ein Projekt{% endif %} übertragen.
+    {% if project.name %}das Projekt <strong>{{ project.name|mangle_link }}</strong>{% else %}ein Projekt{% endif %} übertragen.
 </p>
 <p style="margin:0;">Annehmen oder ablehnen kannst du die Anfrage in den Projekteinstellungen:</p>
 {% endblock %}

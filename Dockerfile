@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # healthchecks-werkbank: das offizielle Image von Healthchecks mit der Werkbank von bright color.
-ARG HC_VERSION=v4.4
+ARG HC_VERSION=v5.0.3
 FROM healthchecks/healthchecks:${HC_VERSION}
 
 ARG WERKBANK_FASSUNG=lokal
