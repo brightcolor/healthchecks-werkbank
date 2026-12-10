@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Meldet den Lauf der CI an einen Check in Healthchecks. Bleiben die Meldungen aus (Zeitplan
+# abgeschaltet) oder kommt "fail", schlägt der Check Alarm.
+#
+#   tools/ci/ping-healthcheck start|success|fail
+#
+# Umgebung:
+#   HEALTHCHECK_PING_URL       Ping-Adresse des Checks (Repository-Secret). Sie erscheint in keiner Ausgabe.
+#   HEALTHCHECK_PING_TIMEOUT   Frist je Versuch in Sekunden, 1 bis 120 (Vorgabe 10)
+#   HEALTHCHECK_PING_RETRIES   zusätzliche Versuche, 0 bis 10 (Vorgabe 3)
+#
+# Ein gescheiterter Ping lässt die CI weiterlaufen und steht in der Zusammenfassung.
+set -euo pipefail
+
+state="${1:-}"
+url="${HEALTHCHECK_PING_URL:-}"
+timeout="${HEALTHCHECK_PING_TIMEOUT:-10}"
+retries="${HEALTHCHECK_PING_RETRIES:-3}"
+summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
+
+note() {
+	echo "$1"
+	echo "$1" >> "$summary"
+}
+
+case "$state" in
+	start) suffix="/start" ;;
+	success) suffix="" ;;
+	fail) suffix="/fail" ;;
+	*)
+		echo "Unbekannte Meldung '${state}'. Erlaubt sind start, success und fail." >&2
+		exit 2 ;;
+esac
+if ! [[ "$timeout" =~ ^[0-9]{1,3}$ ]] || ((10#$timeout < 1 || 10#$timeout > 120)); then
+	echo "HEALTHCHECK_PING_TIMEOUT ist \"$timeout\". Bitte eine Zahl von 1 bis 120 eintragen." >&2
+	exit 2
+fi
+if ! [[ "$retries" =~ ^([0-9]|10)$ ]]; then
+	echo "HEALTHCHECK_PING_RETRIES ist \"$retries\". Bitte eine Zahl von 0 bis 10 eintragen." >&2
+	exit 2
+fi
+
+if [ -z "$url" ]; then
+	note "Dieser Lauf meldet sich bei keinem Check. Damit ein roter oder ausgebliebener Lauf auffällt: in Healthchecks einen Check anlegen und seine Ping-Adresse als Repository-Secret HEALTHCHECK_PING_URL eintragen."
+	exit 0
+fi
+
+# Die Ausgabe von curl bleibt verworfen: Sie könnte die Adresse nennen.
+if ! curl -fs -m "$timeout" --retry "$retries" -o /dev/null "${url%/}${suffix}" >/dev/null 2>&1; then
+	note "Die Meldung \"$state\" ist bei Healthchecks nicht angekommen. Bitte den Check und das Secret HEALTHCHECK_PING_URL prüfen."
+fi

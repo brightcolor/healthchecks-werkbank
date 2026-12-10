@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Hält den Zustand der Werkbank-Prüfung in einem Issue fest.
 #   tools/ci/meldung.sh rot    legt das Issue der Healthchecks-Version an oder ergänzt es
-#   tools/ci/meldung.sh gruen  schließt das offene Issue der Version
+#   tools/ci/meldung.sh gruen  schließt die offenen Issues dieser und älterer Versionen
 set -euo pipefail
 
 ART="${1:?Aufruf: tools/ci/meldung.sh rot|gruen}"
@@ -41,11 +41,18 @@ case "$ART" in
 		fi
 		;;
 	gruen)
-		if [ -n "$nummer" ]; then
-			gh issue close "$nummer" --comment "Wieder grün und veröffentlicht als ${FASSUNG:-unbekannt}: ${LAUF_URL}"
-		else
-			echo "Kein offenes Issue für Healthchecks ${HC_TAG}."
-		fi
+		offene="$(gh issue list --label "$LABEL" --state open --limit "${WB_ISSUE_LIMIT:-100}" --json number,title \
+			--jq '.[] | "\(.number)\t\(.title)"')"
+		geschlossen=0
+		while IFS=$'\t' read -r offen titel; do
+			[[ "$titel" =~ ^Healthchecks\ (v[0-9]+(\.[0-9]+)*):\ Werkbank-Prüfung\ rot$ ]] || continue
+			version="${BASH_REMATCH[1]}"
+			# Nur diese und ältere Versionen: Das Issue einer neueren Version bleibt offen.
+			[ "$(printf '%s\n%s\n' "$version" "$HC_TAG" | sort -V | head -n 1)" = "$version" ] || continue
+			gh issue close "$offen" --comment "Healthchecks ${HC_TAG} ist grün und veröffentlicht als ${FASSUNG:-unbekannt}: ${LAUF_URL}"
+			geschlossen=$((geschlossen + 1))
+		done <<< "$offene"
+		if [ "$geschlossen" = 0 ]; then echo "Kein offenes Issue bis Healthchecks ${HC_TAG}."; fi
 		;;
 	*)
 		echo "Unbekannte Art '${ART}'. Erlaubt sind rot und gruen." >&2

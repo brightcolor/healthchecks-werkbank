@@ -56,6 +56,13 @@ jobs:
       veroeffentlichen: ${{ steps.e.outputs.veroeffentlichen }}
     steps:
       - uses: actions/checkout@v7
+      - name: Start melden
+        if: github.event_name != 'pull_request'
+        env:
+          HEALTHCHECK_PING_URL: ${{ secrets.HEALTHCHECK_PING_URL }}
+          HEALTHCHECK_PING_TIMEOUT: ${{ vars.HEALTHCHECK_PING_TIMEOUT }}
+          HEALTHCHECK_PING_RETRIES: ${{ vars.HEALTHCHECK_PING_RETRIES }}
+        run: tools/ci/ping-healthcheck start
       - id: e
         name: Version und Auftrag bestimmen
         env:
@@ -116,7 +123,7 @@ jobs:
       - name: Quelltext prüfen
         if: matrix.arch == 'amd64'
         run: |
-          tools/ci/schritt.sh shellcheck -- shellcheck deploy/hc-werkbank-update tools/ci/*.sh tools/ci/next-version tools/ci/release-version tests/update/*.sh
+          tools/ci/schritt.sh shellcheck -- shellcheck deploy/hc-werkbank-update tools/ci/*.sh tools/ci/next-version tools/ci/release-version tools/ci/ping-healthcheck tests/update/*.sh
           tools/ci/schritt.sh lint -- python vendor/hausschrift/scripts/bc_check.py lint werkbank --variant workbench
 
       - name: Testinstanz mit Musterdaten
@@ -292,3 +299,22 @@ jobs:
           EREIGNIS: ${{ github.event_name }}
           LAUF_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: tools/ci/meldung.sh rot
+
+  ping:
+    name: Check benachrichtigen
+    # Zeitplan und Handstart melden ihr Ergebnis an einen Check in Healthchecks. So fällt auch
+    # auf, wenn GitHub den Zeitplan abschaltet.
+    needs: [entscheiden, bauen, veroeffentlichen]
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ergebnis melden
+        env:
+          HEALTHCHECK_PING_URL: ${{ secrets.HEALTHCHECK_PING_URL }}
+          HEALTHCHECK_PING_TIMEOUT: ${{ vars.HEALTHCHECK_PING_TIMEOUT }}
+          HEALTHCHECK_PING_RETRIES: ${{ vars.HEALTHCHECK_PING_RETRIES }}
+          GESCHEITERT: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          if [ "$GESCHEITERT" = true ]; then art=fail; else art=success; fi
+          tools/ci/ping-healthcheck "$art"

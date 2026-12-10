@@ -167,7 +167,15 @@ Die CI schaut viermal täglich nach einem neuen Release. Liegt das Basis-Image a
 - jede Mail mit Musterdaten bei 360, 390 und 760 px, mit Kontrast, Layout, deutschem Betreff und Textzeilen bis 78 Zeichen,
 - die Update-Probe gegen eine lokale Registry: Wechsel, gleiche Fassung, Rückweg mit Datenbank, Auslassen der zurückgenommenen Fassung, `--erneut`, ungültige und abweichende Einstellungen.
 
-Ist alles grün, gehen die Tags nach ghcr.io; scheitert ein Schreibzugriff dort, versucht die CI es bis zu `WB_VERSUCHE`-mal (Vorgabe 3, Pause `WB_VERSUCH_PAUSE` mit Vorgabe 20 Sekunden). Ist etwas rot, geht nichts raus: Ein Issue mit dem Label `theme-rot` nennt die gescheiterte Prüfung mit Auszug und Link zum Lauf, und GitHub schickt eine Mail. Nach der Anpassung und einem Push auf `main` schließt der nächste grüne Lauf das Issue.
+Ist alles grün, gehen die Tags nach ghcr.io; scheitert ein Schreibzugriff dort, versucht die CI es bis zu `WB_VERSUCHE`-mal (Vorgabe 3, Pause `WB_VERSUCH_PAUSE` mit Vorgabe 20 Sekunden). Ist etwas rot, geht nichts raus: Ein Issue mit dem Label `theme-rot` nennt die gescheiterte Prüfung mit Auszug und Link zum Lauf, und GitHub schickt eine Mail. Nach der Anpassung per Pull Request schließt der nächste grüne Lauf das Issue und die offenen Issues älterer Versionen.
+
+Die Läufe aus Zeitplan und Handstart melden sich bei einem Check in Healthchecks (`tools/ci/ping-healthcheck`): beim Start und mit dem Ergebnis. Der Check schlägt Alarm, wenn ein Lauf rot ist oder die Meldungen ausbleiben, etwa weil GitHub den Zeitplan nach 60 Tagen ohne Aktivität abgeschaltet hat. Dann in GitHub unter „Actions“ den Ablauf wieder einschalten. Passend für den Check sind ein Intervall von 6 Stunden und eine Kulanz von 3 Stunden.
+
+| Einstellung | Wo | Vorgabe | Bedeutung | Grenzen |
+|---|---|---|---|---|
+| `HEALTHCHECK_PING_URL` | Repository-Secret | leer | Ping-Adresse des Checks; ohne sie läuft die CI normal weiter | Adresse aus Healthchecks |
+| `HEALTHCHECK_PING_TIMEOUT` | Repository-Variable | `10` | Frist je Versuch in Sekunden | 1 bis 120 |
+| `HEALTHCHECK_PING_RETRIES` | Repository-Variable | `3` | zusätzliche Versuche | 0 bis 10 |
 
 Texte, die der Katalog in einer neuen Version nicht findet, halten nichts auf: Sie erscheinen englisch, die Fassung geht raus, und ein Issue mit dem Label `uebersetzung` (`WB_HINWEIS_LABEL`) nennt die Stellen mit Datei und Text, je Tabelle höchstens `WB_BERICHT_ZEILEN` Zeilen (Vorgabe 50). Die Zusammenfassung jedes Laufs zeigt denselben Abschnitt. Sobald der Katalog ergänzt und `stand` in `katalog.toml` auf die neue Version gesetzt ist, schließt der nächste Lauf ohne Hinweise das Issue.
 

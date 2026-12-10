@@ -1,5 +1,10 @@
 # Änderungen
 
+## @@VERSION@@ (10. Dezember 2026)
+
+- CI: Zeitplan und Handstart melden sich bei einem Check in Healthchecks (`HEALTHCHECK_PING_URL`), damit ein roter oder ausgebliebener Lauf auffällt.
+- CI: Ein grüner Lauf schließt auch die offenen Issues älterer Healthchecks-Versionen.
+
 ## 1.2.0 (10. Dezember 2026)
 
 - Healthchecks 5.0.3: Einladungs- und Übertragungsmail wieder auf Deutsch und im Hausdesign. Projektnamen laufen dort wie im Original durch `mangle_link`, damit Mailprogramme daraus keine Links machen.
