@@ -15,14 +15,14 @@ if [[ ! "$version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
 fi
 major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
 
-level=patch
+level="patch"
 IFS=',' read -r -a names <<< "${2:-}"
 for name in "${names[@]:-}"; do
 	name="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
 	if [ "$name" = major ]; then
-		level=major
+		level="major"
 	elif [ "$name" = minor ] && [ "$level" != major ]; then
-		level=minor
+		level="minor"
 	fi
 done
 
