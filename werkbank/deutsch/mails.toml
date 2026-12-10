@@ -66,7 +66,7 @@ sha256 = "f5f3331eb9db0fe06e9739c77657d2a7e13cfce19f7dea5774efc67103631e94"
 [[vorlage]]
 datei = "templates/emails/login-body-html.html"
 quelle = "mails/login-body-html.html"
-sha256 = "2d1ec8b5e26fa1c80b26af1b5ad6debe6ec0158636f452df96abd730d1e450bc"
+sha256 = "07ee6eb1a7c13f7ea9d97e1b56367623cca4aea1015f9296b6cd3edb840cdd42"
 
 [[vorlage]]
 datei = "templates/emails/login-body-text.html"
@@ -186,7 +186,7 @@ sha256 = "0e8b8c87eb69cba3d722bb5f8311416201a1958dce465a59369c005b0e4d1776"
 [[vorlage]]
 datei = "templates/emails/transfer-request-body-html.html"
 quelle = "mails/transfer-request-body-html.html"
-sha256 = "2d0ac26ddb3f1bc49dd008085fa3afa48dc425cc0a66dc69ae6592a0e8947294"
+sha256 = "f0f2473930dca60ecd871476d8288b0f1465f3c565fd41ad0c5bf1991fdf49cc"
 
 [[vorlage]]
 datei = "templates/emails/transfer-request-body-text.html"

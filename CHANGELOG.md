@@ -1,5 +1,10 @@
 # Änderungen
 
+## @@VERSION@@ (10. Dezember 2026)
+
+- Healthchecks 5.0.3: Einladungs- und Übertragungsmail wieder auf Deutsch und im Hausdesign. Projektnamen laufen dort wie im Original durch `mangle_link`, damit Mailprogramme daraus keine Links machen.
+- Katalog auf v5.0.3: Shell-Integration, Support-Adresse und der Knopf „Befehl bearbeiten…“.
+
 ## 1.1.2 (10. Dezember 2026)
 
 - CI: Die Versionsnummer entsteht beim Merge eines Pull Requests nach `main` (`.github/workflows/release.yml`, `tools/ci/release-version`). Die Stufe steht als Label am Pull Request.

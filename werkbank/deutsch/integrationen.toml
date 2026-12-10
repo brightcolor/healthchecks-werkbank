@@ -1,6 +1,9 @@
 # Integrationen von Healthchecks: Einrichtungsseiten und die Nachrichten, die sie verschicken
+
 # (hc/integrations/*/templates/). Erzeugt aus artefakte/kq_integrationen.py.
+
 # Zustände in Nachrichten: AUSGEFALLEN / IN ORDNUNG, über den Filter zustand, wo die Vorlage den
+
 # Zustand als Wert bekommt. SMS behalten gerade Anführungszeichen (GSM-Zeichensatz).
 
 [[quelltext]]
@@ -2170,7 +2173,7 @@ de = '''
 Lade die Konfiguration von Prometheus neu. Danach erscheinen die Daten von {{ site_name }} in Prometheus.'''
 
 [[quelltext]]
-datei = "hc/integrations/shell/templates/add_shell.html"
+datei = "hc/integrations/shell/templates/shell_form.html"
 anzahl = 1
 en = '''
 <p>Executes a local shell command when a check
@@ -2179,17 +2182,17 @@ de = '''
 <p>Führt einen Shell-Befehl auf dem Server aus, wenn ein Check ausfällt oder wieder in Ordnung ist.</p>'''
 
 [[quelltext]]
-datei = "hc/integrations/shell/templates/add_shell.html"
+datei = "hc/integrations/shell/templates/shell_form.html"
 anzahl = 1
 en = '''
-You can use placeholders <strong>$NAME</strong>, <strong>$STATUS</strong>
-            and others
-            <a href="#" data-toggle="modal" data-target="#reference-modal">(quick reference)</a>.'''
+You can use environment variables <strong>$NAME</strong>, <strong>$STATUS</strong>
+            and others in the command
+            <a href="#" data-toggle="modal" data-target="#reference-modal">(reference)</a>.'''
 de = '''
-Du kannst Platzhalter wie <strong>$NAME</strong> und <strong>$STATUS</strong> nutzen <a href="#" data-toggle="modal" data-target="#reference-modal">(Übersicht)</a>.'''
+Im Befehl kannst du Umgebungsvariablen wie <strong>$NAME</strong> und <strong>$STATUS</strong> nutzen <a href="#" data-toggle="modal" data-target="#reference-modal">(Übersicht)</a>.'''
 
 [[quelltext]]
-datei = "hc/integrations/shell/templates/add_shell.html"
+datei = "hc/integrations/shell/templates/shell_form.html"
 anzahl = 1
 en = '''
 Execute when a check goes <span class="label-down">down</span>'''
@@ -2197,7 +2200,7 @@ de = '''
 Ausführen, wenn ein Check <span class="label-down">ausfällt</span>'''
 
 [[quelltext]]
-datei = "hc/integrations/shell/templates/add_shell.html"
+datei = "hc/integrations/shell/templates/shell_form.html"
 anzahl = 1
 en = '''
 Execute when a check goes <span class="label-up">up</span>'''
@@ -2205,17 +2208,17 @@ de = '''
 Ausführen, wenn ein Check <span class="label-up">wieder in Ordnung</span> ist'''
 
 [[quelltext]]
-datei = "hc/integrations/shell/templates/add_shell.html"
+datei = "hc/integrations/shell/templates/shell_form.html"
 anzahl = 1
 en = '''
-You can use the below placeholders in the command.
-                    {{ site_name }} will replace the placeholders
-                    with the correct values.'''
+You can use the following environment variables in the command.
+                    {{ site_name }} sets them with the correct values before
+                    executing the command.'''
 de = '''
-Diese Platzhalter kannst du im Befehl nutzen. {{ site_name }} setzt die passenden Werte ein.'''
+Diese Umgebungsvariablen kannst du im Befehl nutzen. {{ site_name }} setzt vor dem Ausführen die passenden Werte ein.'''
 
 [[quelltext]]
-datei = "hc/integrations/shell/templates/add_shell.html"
+datei = "hc/integrations/shell/templates/shell_form.html"
 anzahl = 1
 en = '''
 Current UTC time in ISO8601 format.<br />
@@ -2225,12 +2228,72 @@ Aktuelle Zeit in UTC im Format ISO 8601.<br />
                             Beispiel: „{% now_isoformat %}“'''
 
 [[quelltext]]
-datei = "hc/integrations/shell/templates/add_shell.html"
+datei = "hc/integrations/shell/templates/shell_form.html"
 anzahl = 1
 en = '''
 Check's current status ("up" or "down")'''
 de = '''
 Aktueller Zustand des Checks („up“ oder „down“)'''
+
+[[text]]
+datei = "hc/integrations/shell/templates/shell_form.html"
+en = "Add Shell Command -"
+de = "Shell-Befehl hinzufügen -"
+
+[[text]]
+datei = "hc/integrations/shell/templates/shell_form.html"
+en = "Shell Command Settings -"
+de = "Shell-Befehl bearbeiten -"
+
+[[text]]
+datei = "hc/integrations/shell/templates/shell_form.html"
+en = "Shell Command"
+de = "Shell-Befehl"
+
+[[text]]
+datei = "hc/integrations/shell/templates/shell_form.html"
+en = "/home/user/notify.sh \"$NAME has gone down\""
+de = "/home/user/notify.sh \"$NAME ist ausgefallen\""
+
+[[text]]
+datei = "hc/integrations/shell/templates/shell_form.html"
+en = "/home/user/notify.sh \"$NAME is back up\""
+de = "/home/user/notify.sh \"$NAME ist wieder in Ordnung\""
+
+[[text]]
+datei = "hc/integrations/shell/templates/shell_form.html"
+en = "Environment Variables"
+de = "Umgebungsvariablen"
+
+[[text]]
+datei = "hc/integrations/shell/templates/shell_form.html"
+en = "The UUID code of the check"
+de = "Die UUID des Checks"
+
+[[text]]
+datei = "hc/integrations/shell/templates/shell_form.html"
+en = "Name of the check"
+de = "Name des Checks"
+
+[[text]]
+datei = "hc/integrations/shell/templates/shell_form.html"
+en = "Check's tags, separated by spaces"
+de = "Tags des Checks, durch Leerzeichen getrennt"
+
+[[text]]
+datei = "hc/integrations/shell/templates/shell_form.html"
+en = "Value of the first tag, the second tag, …"
+de = "Wert des ersten Tags, des zweiten Tags, …"
+
+[[text]]
+datei = "hc/integrations/shell/templates/shell_form.html"
+en = "$NAME"
+de = "$NAME"
+
+[[text]]
+datei = "hc/integrations/shell/templates/shell_form.html"
+en = "$STATUS"
+de = "$STATUS"
 
 [[quelltext]]
 datei = "hc/integrations/trello/templates/add_trello.html"
@@ -3596,61 +3659,6 @@ de = "Labels für Issues"
 datei = "hc/integrations/github/templates/add_github_form.html"
 en = "Optional, separate multiple labels with commas."
 de = "Optional, mehrere Labels trennst du mit Kommas."
-
-[[text]]
-datei = "hc/integrations/shell/templates/add_shell.html"
-en = "Add Shell Command -"
-de = "Shell-Befehl hinzufügen -"
-
-[[text]]
-datei = "hc/integrations/shell/templates/add_shell.html"
-en = "Shell Command"
-de = "Shell-Befehl"
-
-[[text]]
-datei = "hc/integrations/shell/templates/add_shell.html"
-en = "/home/user/notify.sh \"$NAME has gone down\""
-de = "/home/user/notify.sh \"$NAME ist ausgefallen\""
-
-[[text]]
-datei = "hc/integrations/shell/templates/add_shell.html"
-en = "/home/user/notify.sh \"$NAME is back up\""
-de = "/home/user/notify.sh \"$NAME ist wieder in Ordnung\""
-
-[[text]]
-datei = "hc/integrations/shell/templates/add_shell.html"
-en = "Supported Placeholders"
-de = "Verfügbare Platzhalter"
-
-[[text]]
-datei = "hc/integrations/shell/templates/add_shell.html"
-en = "The UUID code of the check"
-de = "Die UUID des Checks"
-
-[[text]]
-datei = "hc/integrations/shell/templates/add_shell.html"
-en = "Name of the check"
-de = "Name des Checks"
-
-[[text]]
-datei = "hc/integrations/shell/templates/add_shell.html"
-en = "Check's tags, separated by spaces"
-de = "Tags des Checks, durch Leerzeichen getrennt"
-
-[[text]]
-datei = "hc/integrations/shell/templates/add_shell.html"
-en = "Value of the first tag, the second tag, …"
-de = "Wert des ersten Tags, des zweiten Tags, …"
-
-[[text]]
-datei = "hc/integrations/shell/templates/add_shell.html"
-en = "$NAME"
-de = "$NAME"
-
-[[text]]
-datei = "hc/integrations/shell/templates/add_shell.html"
-en = "$STATUS"
-de = "$STATUS"
 
 [[text]]
 datei = "hc/integrations/trello/templates/trello_settings.html"

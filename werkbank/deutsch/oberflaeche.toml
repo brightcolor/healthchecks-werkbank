@@ -8,11 +8,11 @@ datei = "templates/base.html"
 anzahl = 1
 en = '''
         Warning: Your account is scheduled for deletion on {{ request.profile.deletion_scheduled_date.date }}.
-        <a href="mailto:{% support_email %}">Contact support</a> to resolve.
+        <a href="mailto:{% obfuscated_support_email %}">Contact support</a> to resolve.
 '''
 de = '''
         Achtung: Dein Konto ist zur Löschung am {{ request.profile.deletion_scheduled_date.date }} vorgemerkt.
-        <a href="mailto:{% support_email %}">Schreib dem Support</a>, um das zu klären.
+        <a href="mailto:{% obfuscated_support_email %}">Schreib dem Support</a>, um das zu klären.
 '''
 
 [[quelltext]]
@@ -530,10 +530,10 @@ datei = "templates/accounts/login.html"
 anzahl = 1
 en = '''
 Please contact us at
-                    <a href="mailto:{{ support_email }}">{{ support_email }}</a>
+                    <a href="mailto:{% obfuscated_support_email %}">{% obfuscated_support_email %}</a>
                     in case you need assistance!'''
 de = '''
-Brauchst du Hilfe, schreib an <a href="mailto:{{ support_email }}">{{ support_email }}</a>.'''
+Brauchst du Hilfe, schreib an <a href="mailto:{% obfuscated_support_email %}">{% obfuscated_support_email %}</a>.'''
 
 [[quelltext]]
 datei = "templates/accounts/login_link_sent.html"
@@ -3325,6 +3325,11 @@ de = "Header der Anfrage"
 datei = "templates/front/channels.html"
 en = "Edit Webhook Parameters&hellip;"
 de = "Webhook bearbeiten&hellip;"
+
+[[text]]
+datei = "templates/front/channels.html"
+en = "Edit Command Parameters&hellip;"
+de = "Befehl bearbeiten&hellip;"
 
 [[text]]
 datei = "templates/accounts/login.html"

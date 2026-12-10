@@ -35,7 +35,7 @@ import mails  # noqa: E402
 import sprache  # noqa: E402
 
 VORGABEN = {
-    "HC_VERSION": "v4.4",
+    "HC_VERSION": "v5.0.3",
     "HC_REPO": "https://github.com/healthchecks/healthchecks.git",
     "WB_DEV_ADRESSE": "127.0.0.1:8000",
     "WB_DEV_SITE_ROOT": "http://localhost:8000",

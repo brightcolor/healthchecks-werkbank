@@ -4,7 +4,7 @@
 
 [katalog]
 # Healthchecks-Version, für die der Katalog vollständig ist (Vollständigkeitstest, Browsertests).
-stand = "v4.4"
+stand = "v5.0.3"
 
 [bereich]
 # Vorlagen, in denen Text-Einträge wirken und englische Reste gesucht werden.
