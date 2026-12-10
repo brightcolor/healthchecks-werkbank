@@ -1,6 +1,6 @@
 # Änderungen
 
-## @@VERSION@@ (10. Dezember 2026)
+## 1.2.0 (10. Dezember 2026)
 
 - Healthchecks 5.0.3: Einladungs- und Übertragungsmail wieder auf Deutsch und im Hausdesign. Projektnamen laufen dort wie im Original durch `mangle_link`, damit Mailprogramme daraus keine Links machen.
 - Katalog auf v5.0.3: Shell-Integration, Support-Adresse und der Knopf „Befehl bearbeiten…“.
