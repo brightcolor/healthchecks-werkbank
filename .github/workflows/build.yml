@@ -20,6 +20,10 @@ on:
         description: 'Neu bauen und veröffentlichen, auch wenn der Tag schon existiert'
         type: boolean
         default: false
+      ping:
+        description: 'Diesen Lauf an den Check der Zeitplan-Überwachung melden'
+        type: boolean
+        default: false
 
 concurrency:
   group: werkbank-${{ github.ref }}
@@ -37,6 +41,12 @@ env:
   # Schreibzugriffe auf ghcr.io (tools/ci/wiederholen.sh): Versuche und Pause in Sekunden.
   WB_VERSUCHE: '3'
   WB_VERSUCH_PAUSE: '20'
+  # Zeitplan-Überwachung (tools/ci/ping.sh), einstellbar als Repository-Variablen. Leer gilt die
+  # Vorgabe: Ereignisse schedule, Frist 10 Sekunden, 3 Versuche.
+  WB_PING_EVENTS: ${{ vars.WB_PING_EVENTS }}
+  WB_PING_TIMEOUT_SECONDS: ${{ vars.WB_PING_TIMEOUT_SECONDS }}
+  WB_PING_ATTEMPTS: ${{ vars.WB_PING_ATTEMPTS }}
+  WB_PING_NOW: ${{ inputs.ping }}
 
 defaults:
   run:
@@ -56,6 +66,13 @@ jobs:
       veroeffentlichen: ${{ steps.e.outputs.veroeffentlichen }}
     steps:
       - uses: actions/checkout@v7
+      - name: Start an den Check melden
+        # Die Meldung ändert am Bau nichts.
+        continue-on-error: true
+        env:
+          WB_PING_URL: ${{ secrets.WB_PING_URL }}
+          EREIGNIS: ${{ github.event_name }}
+        run: tools/ci/ping.sh start
       - id: e
         name: Version und Auftrag bestimmen
         env:
@@ -244,8 +261,9 @@ jobs:
             echo "docker pull $ZIEL_IMAGE:$FASSUNG"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Offenes Issue der Version schließen
+      - name: Offene Issues der Version und älterer Versionen schließen
         env:
+          WB_ISSUE_CLOSE_OLDER: ${{ vars.WB_ISSUE_CLOSE_OLDER }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           LAUF_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -292,3 +310,18 @@ jobs:
           EREIGNIS: ${{ github.event_name }}
           LAUF_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: tools/ci/meldung.sh rot
+
+  monitoring:
+    name: Zeitplan-Überwachung
+    needs: [entscheiden, bauen, veroeffentlichen, meldung]
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ergebnis an den Check melden
+        env:
+          WB_PING_URL: ${{ secrets.WB_PING_URL }}
+          EREIGNIS: ${{ github.event_name }}
+          JOB_RESULTS: ${{ join(needs.*.result, ' ') }}
+          LAUF_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: tools/ci/ping.sh result
