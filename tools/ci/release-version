@@ -37,7 +37,9 @@ here="$(cd "$(dirname "$0")" && pwd)"
 
 [[ "$number" =~ ^[0-9]+$ ]] || fail "Die Nummer des Pull Requests fehlt. Bitte NUMBER setzen, wie es .github/workflows/release.yml tut."
 [[ "$attempts" =~ ^([1-9]|10)$ ]] || fail "RELEASE_PUSH_ATTEMPTS ist \"$attempts\". Bitte eine Zahl von 1 bis 10 eintragen."
-[[ "$wait_seconds" =~ ^[0-9]{1,3}$ ]] && ((10#$wait_seconds <= 120)) || fail "RELEASE_PUSH_WAIT_SECONDS ist \"$wait_seconds\". Bitte eine Zahl von 0 bis 120 eintragen."
+if ! [[ "$wait_seconds" =~ ^[0-9]{1,3}$ ]] || ((10#$wait_seconds > 120)); then
+	fail "RELEASE_PUSH_WAIT_SECONDS ist \"$wait_seconds\". Bitte eine Zahl von 0 bis 120 eintragen."
+fi
 
 # Die Skripte liegen im Arbeitsverzeichnis, das gleich auf den Zielzweig wechselt: die Rechnung vorher beiseitelegen.
 next_version="$(mktemp)"
