@@ -1,6 +1,6 @@
 # Änderungen
 
-## @@VERSION@@ (10. Dezember 2026)
+## 1.3.0 (10. Dezember 2026)
 
 - CI: Der Zeitplan-Lauf meldet Start, Erfolg und Fehler an einen Check bei Healthchecks (`tools/ci/ping.sh`, Secret `WB_PING_URL`). So fällt auf, wenn er rot ist oder ausbleibt. Beim Handstart meldet die Option `ping`.
 - CI: Wird eine neuere Healthchecks-Version grün veröffentlicht, schließt der Lauf auch die offenen `theme-rot`-Issues älterer Versionen (`WB_ISSUE_CLOSE_OLDER`).
